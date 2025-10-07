@@ -35,13 +35,25 @@ ALLOWED_EXTENSIONS = {'exe', 'dll'}
 
 # Load the ML model with error handling
 try:
-    model_path = os.path.join('ML_based_detectionn', 'ML_model', 'malwareclassifier-V2.pkl')
-    if not os.path.exists(model_path):
-        logging.warning(f"Model file not found at {model_path}. Please train and save a model first.")
+    # Try different possible paths for the model
+    possible_paths = [
+        os.path.join('ML_model', 'malwareclassifier-V2.pkl'),
+        os.path.join('ML_based_detectionn', 'ML_model', 'malwareclassifier-V2.pkl'),
+        os.path.join(os.path.dirname(__file__), 'ML_model', 'malwareclassifier-V2.pkl')
+    ]
+    
+    model_path = None
+    for path in possible_paths:
+        if os.path.exists(path):
+            model_path = path
+            break
+    
+    if model_path is None:
+        logging.warning(f"Model file not found. Tried: {possible_paths}. Please train and save a model first.")
         model = None
     else:
         model = joblib.load(model_path)
-        logging.info("Model loaded successfully")
+        logging.info(f"Model loaded successfully from {model_path}")
 except Exception as e:
     logging.error(f"Failed to load model: {str(e)}")
     model = None
